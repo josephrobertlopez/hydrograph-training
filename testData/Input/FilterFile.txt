@@ -1,0 +1,5 @@
+John,Book,1990-01-15,filter
+Jane,Pen,1985-05-20,keep
+Mike,Laptop,1992-08-10,filter
+Sarah,Phone,1988-03-25,discard
+Tom,Watch,1995-11-30,filter

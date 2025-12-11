@@ -1,0 +1,18 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+pyspark = ">=3.4.0"
+
+[dev-packages]
+pytest = ">=7.0.0"
+pytest-cov = ">=4.0.0"
+
+[requires]
+python_version = "3.11"
+
+[scripts]
+test = "pytest tests/ -v"
+test-spark = "env TEST_WITH_SPARK=1 pytest tests/ -v"
