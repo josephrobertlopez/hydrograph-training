@@ -18,51 +18,83 @@ No generators, no transpilers - just documentation that enables migration.
 
 | Branch | Purpose | Contents |
 |--------|---------|----------|
-| `main` | **Source + Specs** | Full Hydrograph corpus, specs, test data |
+| `main` | **Source + Specs** | Full Hydrograph corpus, engine source, specs |
 | `feature/implement-migrations` | **Proof of concept** | + migrations, tests, passing results |
 
 ---
 
-## Corpus
+## Repository Structure
 
-### Hydrograph XML Jobs (105 files)
 ```
-corpus/hydrograph/
-├── Aggregate*.xml          # 7 aggregate examples
-├── Filter*.xml             # 5 filter examples
-├── Transform*.xml          # 5 transform examples
-├── Join*.xml               # Join examples
-├── Lookup*.xml             # Lookup/broadcast join examples
-├── *Input*.xml             # Input components (CSV, Parquet, Avro, JDBC)
-├── *Output*.xml            # Output components
-├── IntegrationTesting/     # 5 complex pipeline tests
-└── ...
-```
-
-### Test Data (69 files)
-```
-testData/Input/
-├── *.txt                   # Delimited text files
-├── *.parquet               # Parquet files
-├── *.avro                  # Avro files
-├── schemes/                # Mixed scheme test data
-└── ...
-```
-
-### Target Migrations
-```
-corpus/targets/             # PySpark outputs go here
+hydrograph-training/
+├── source/                      # Hydrograph Java engine (runnable)
+│   ├── hydrograph.engine/
+│   │   ├── hydrograph.engine.core/         # Core engine
+│   │   ├── hydrograph.engine.spark/        # Spark integration
+│   │   ├── hydrograph.engine.transformation/
+│   │   ├── hydrograph.engine.expression/
+│   │   └── hydrograph.engine.command-line/ # CLI runner
+│   ├── gradlew                  # Build script
+│   └── build.gradle
+├── corpus/
+│   └── hydrograph/              # 105 XML job definitions
+│       ├── Aggregate*.xml       # 7 aggregate examples
+│       ├── Filter*.xml          # 5 filter examples
+│       ├── Transform*.xml       # 5 transform examples
+│       ├── Join*.xml            # Join examples
+│       ├── Lookup*.xml          # Lookup/broadcast join
+│       ├── *Input*.xml          # Input components
+│       ├── *Output*.xml         # Output components
+│       └── IntegrationTesting/  # 5 complex pipelines
+├── testData/Input/              # 69 test data files
+│   ├── *.txt                    # Delimited text
+│   ├── *.parquet                # Parquet files
+│   ├── *.avro                   # Avro files
+│   └── schemes/                 # Mixed scheme data
+├── specs/                       # Migration specifications
+│   ├── COMPONENT-MAP.md         # Components → PySpark
+│   ├── TYPE-MAP.md              # Java types → PySpark
+│   └── EXPRESSION-MAP.md        # Expression translation
+├── migrations/                  # (feature branch only)
+├── tests/                       # (feature branch only)
+├── Pipfile                      # Python deps
+└── pom.xml                      # Java/Maven deps
 ```
 
 ---
 
-## Specs
+## The Specs
 
-| Spec | Purpose |
+### COMPONENT-MAP.md
+Maps Hydrograph XML components to PySpark patterns:
+
+| Hydrograph | PySpark |
+|------------|---------|
+| `it:textFileDelimited` | `spark.read.csv()` |
+| `op:filter` | `.filter()` |
+| `op:transform` | `.withColumn()` / `.select()` |
+| `op:aggregate` | `.groupBy().agg()` |
+| `op:join` | `.join()` |
+| `spt:unionAll` | `.unionByName()` |
+
+### TYPE-MAP.md
+Maps Java types to PySpark types:
+
+| Java | PySpark |
 |------|---------|
-| [COMPONENT-MAP.md](specs/COMPONENT-MAP.md) | Hydrograph components → PySpark patterns |
-| [TYPE-MAP.md](specs/TYPE-MAP.md) | Java types → PySpark types |
-| [EXPRESSION-MAP.md](specs/EXPRESSION-MAP.md) | Expression translation rules |
+| `java.lang.String` | `StringType()` |
+| `java.lang.Integer` | `IntegerType()` |
+| `java.util.Date` | `DateType()` |
+| `java.math.BigDecimal` | `DecimalType(38, 10)` |
+
+### EXPRESSION-MAP.md
+Translates expressions:
+
+| Hydrograph | PySpark |
+|------------|---------|
+| `AND` | `&` |
+| `OR` | `\|` |
+| `condition ? true : false` | `when(cond, true).otherwise(false)` |
 
 ---
 
@@ -79,6 +111,12 @@ corpus/targets/             # PySpark outputs go here
 
 ## Quick Start
 
+### Build Hydrograph Engine (Java)
+```bash
+cd source
+./gradlew build
+```
+
 ### Using the Specs
 ```bash
 # Read a source XML
@@ -91,7 +129,7 @@ cat specs/COMPONENT-MAP.md
 # (see feature branch for examples)
 ```
 
-### Running the Proof
+### Running the Proof (feature branch)
 ```bash
 git checkout feature/implement-migrations
 pip install pyspark pytest
@@ -101,10 +139,38 @@ pytest tests/ -v
 
 ---
 
+## Test Results (Proven)
+
+```
+tests/test_delimited_input_output.py::test_delimited_input_output_syntax PASSED
+tests/test_delimited_input_output.py::test_delimited_input_output_imports PASSED
+tests/test_delimited_input_output.py::test_delimited_input_output_execution PASSED
+tests/test_delimited_input_output.py::test_delimited_with_real_data PASSED
+tests/test_filter_example.py::test_filter_example_syntax PASSED
+tests/test_filter_example.py::test_filter_example_execution PASSED
+tests/test_filter_example.py::test_filter_with_real_data PASSED
+
+============================== 7 passed in 11.06s ==============================
+```
+
+---
+
 ## Source
 
-Hydrograph corpus from [github.com/BitwiseInc/Hydrograph](https://github.com/BitwiseInc/Hydrograph)
+- **Hydrograph engine**: 1312 Java source files from [BitwiseInc/Hydrograph](https://github.com/BitwiseInc/Hydrograph)
+- **XML corpus**: 105 job definitions + 69 test data files
 
 ## License
 
 Apache 2.0 (matches Hydrograph source)
+
+---
+
+## Summary
+
+**Spec-driven development works.**
+
+- Specs define rules (COMPONENT-MAP, TYPE-MAP, EXPRESSION-MAP)
+- Humans/LLMs read specs → write code
+- Tests prove correctness
+- No generators needed - specs ARE the migration tool
