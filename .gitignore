@@ -1,8 +1,24 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
 .pytest_cache/
 *.egg-info/
 dist/
 build/
 .venv/
 venv/
+
+# Gradle
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Spark
+metastore_db/
+derby.log
+spark-warehouse/

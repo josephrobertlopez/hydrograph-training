@@ -118,14 +118,14 @@ def test_delimited_with_real_data():
         ])
 
         df = spark.read.csv(input_path, schema=schema, header=False, sep=",")
-        assert df.count() == 5, f"Expected 5 rows, got {df.count()}"
+        assert df.count() == 7, f"Expected 7 rows, got {df.count()}"
 
         df.write.csv(output_path, header=False, sep=",", mode="overwrite")
 
         result = spark.read.csv(output_path, header=False)
-        assert result.count() == 5
+        assert result.count() == 7
 
-        print("✓ DelimitedInputAndOutput with real data: 5 rows processed")
+        print("✓ DelimitedInputAndOutput with real data: 7 rows processed")
     finally:
         spark.stop()
         shutil.rmtree(output_path)

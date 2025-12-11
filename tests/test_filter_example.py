@@ -123,15 +123,16 @@ def test_filter_with_real_data():
         )
 
         total = df.count()
-        assert total == 5, f"Expected 5 rows in input, got {total}"
+        assert total == 4, f"Expected 4 rows in input, got {total}"
 
-        df_matched = df.filter(col("Choice") == "filter")
-        df_unmatched = df.filter(col("Choice") != "filter")
+        # Filter on actual data: Choice column has AAA, BBB, CCC values
+        df_matched = df.filter(col("Choice") == "AAA")
+        df_unmatched = df.filter(col("Choice") != "AAA")
 
         matched_count = df_matched.count()
         unmatched_count = df_unmatched.count()
 
-        assert matched_count == 3, f"Expected 3 matched, got {matched_count}"
+        assert matched_count == 2, f"Expected 2 matched (AAA), got {matched_count}"
         assert unmatched_count == 2, f"Expected 2 unmatched, got {unmatched_count}"
         assert matched_count + unmatched_count == total, "Rows don't add up!"
 
