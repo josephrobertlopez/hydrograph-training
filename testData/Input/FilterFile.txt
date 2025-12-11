@@ -1,5 +1,4 @@
-John,Book,1990-01-15,filter
-Jane,Pen,1985-05-20,keep
-Mike,Laptop,1992-08-10,filter
-Sarah,Phone,1988-03-25,discard
-Tom,Watch,1995-11-30,filter
+XYZ,123,1987-06-05,AAA
+pqr,120,1988-03-19,BBB
+pqr,120,1986-03-19,AAA
+XYZ,123,1990-03-19,CCC
