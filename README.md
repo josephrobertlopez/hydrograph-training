@@ -1,5 +1,9 @@
 # Hydrograph → PySpark Migration Training
 
+> **Status:** Finished training exercise. The worked migrations are on the feature branch.
+>
+> **Family:** Talks and demos
+
 **Spec-driven migration** from Capital One's Hydrograph ETL (Java/XML) to PySpark.
 
 ## Philosophy
